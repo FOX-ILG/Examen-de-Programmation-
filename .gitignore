@@ -1,0 +1,13 @@
+#Backend
+backend/node_modules/
+backend/.env
+
+#Mobile Flutter
+mobile/build/
+mobile/.dart_tool/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+
+#Divers
+.DS_Store
+*.log
