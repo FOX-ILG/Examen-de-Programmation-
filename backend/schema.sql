@@ -37,7 +37,8 @@ CREATE TABLE products (
   price NUMERIC(12,2) NOT NULL CHECK (price >= 0),
   stock INT NOT NULL DEFAULT 0 CHECK (stock >= 0),
   min_stock INT NOT NULL DEFAULT 5 CHECK (min_stock >= 0),
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  expiry_date DATE product_expiry_date CHECK (expiry_date IS NULL OR expiry_date > NOW()::DATE)
 );
 
 CREATE INDEX idx_products_name ON products (LOWER(name));

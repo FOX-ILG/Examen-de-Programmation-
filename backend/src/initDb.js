@@ -9,7 +9,7 @@ const { pool } = require('./db');
 async function main() {
   const client = await pool.connect();
   try {
-    // 1) Lecture et exécution de schema.sql (le fichier est déjà valide).
+    // 1) Lecture et exécution de schema.sql.
     const schemaPath = path.join(__dirname, '..', 'schema.sql');
     const schemaSql = fs.readFileSync(schemaPath, 'utf8');
     await client.query(schemaSql);
@@ -29,8 +29,8 @@ async function main() {
       );
     }
 
-    // 3) Catégories.
-    const categories = ['Boissons', 'Alimentation', 'Hygiène', 'Électronique'];
+    // 3) Catégories pharmaceutiques
+    const categories = ['Antalgiques', 'Antibiotiques', 'Anti-inflammatoires', 'Vitamines'];
     const categoryIds = {};
     for (const name of categories) {
       const r = await client.query(
@@ -40,11 +40,11 @@ async function main() {
       categoryIds[name] = r.rows[0].id;
     }
 
-    // 4) Fournisseurs.
+    // 4) Fournisseurs (Laboratoires pharmaceutiques)
     const suppliers = [
-      ['Distriboissons SARL', '01 23 45 67 89', 'contact@distriboissons.fr', '12 rue des Vignes, 75011 Paris'],
-      ['Fraîche Attitude', '01 98 76 54 32', 'commandes@fraiche-attitude.fr', '45 avenue du Marché, 69002 Lyon'],
-      ['ÉlectroPlus', '04 56 78 90 12', 'info@electroplus.fr', '8 boulevard Voltaire, 33000 Bordeaux'],
+      ['Cooper Pharma', '01 23 45 67 89', 'contact@cooper.ma', 'Zone Industrielle, Casablanca'],
+      ['Sanofi Maroc', '01 98 76 54 32', 'commandes@sanofi.ma', 'Boulevard Zerktouni, Casablanca'],
+      ['Maphar', '04 56 78 90 12', 'info@maphar.ma', 'Avenue Hassan II, Rabat'],
     ];
     const supplierIds = [];
     for (const [name, phone, email, address] of suppliers) {
@@ -55,18 +55,17 @@ async function main() {
       supplierIds.push(r.rows[0].id);
     }
 
-    // 5) Produits : 8 produits, codes-barres 13 chiffres distincts,
-    //    prix d'achat < prix de vente, stock 3..120, min_stock 5..30,
-    //    au moins 2 en stock bas (stock <= min_stock).
+    // 5) Médicaments (Produits)
     const products = [
-      ['Eau minérale 1,5 L (pack de 6)', '3760000000001', 'Boissons', 0, 2.10, 3.50, 80, 20],
-      ['Café moulu 250 g', '3760000000002', 'Alimentation', 1, 3.20, 5.90, 40, 15],
-      ['Savon de Marseille', '3760000000003', 'Hygiène', 1, 0.90, 1.80, 120, 30],
-      ['Câble USB-C 1 m', '3760000000004', 'Électronique', 2, 2.50, 6.90, 60, 15],
-      ['Jus d\'orange 1 L', '3760000000005', 'Boissons', 0, 1.20, 2.30, 5, 20],   // stock bas
-      ['Riz long grain 1 kg', '3760000000006', 'Alimentation', 1, 1.40, 2.60, 3, 10], // stock bas
-      ['Dentifrice 75 ml', '3760000000007', 'Hygiène', 1, 1.10, 2.20, 50, 12],
-      ['Chargeur USB 5 W', '3760000000008', 'Électronique', 2, 3.00, 7.50, 25, 8],
+      // [name, barcode, category, supplierIndex, cost_price, price, stock, min_stock]
+      ['Doliprane 1000mg (Boîte de 8)', '3760000000001', 'Antalgiques', 0, 8.50, 15.00, 80, 20],
+      ['Amoxicilline 500mg (Gélules)', '3760000000002', 'Antibiotiques', 1, 25.00, 42.50, 40, 15],
+      ['Ibuprofène 400mg', '3760000000003', 'Anti-inflammatoires', 2, 12.00, 22.00, 120, 30],
+      ['Vitamine C 500mg (Comprimés)', '3760000000004', 'Vitamines', 0, 18.00, 30.00, 60, 15],
+      ['Efferalgan 500mg', '3760000000005', 'Antalgiques', 1, 9.00, 16.50, 5, 20],   // Stock bas (Rouge)
+      ['Spasfon Lyoc 80mg', '3760000000006', 'Antalgiques', 2, 15.00, 28.00, 8, 10], // Stock bas (Orange)
+      ['Smecta 3g (Sachets)', '3760000000007', 'Antalgiques', 0, 14.00, 25.00, 50, 12],
+      ['Paracétamol générique 500mg', '3760000000008', 'Antalgiques', 1, 5.00, 12.00, 25, 8],
     ];
     for (const [name, barcode, category, supplierIndex, costPrice, price, stock, minStock] of products) {
       await client.query(
@@ -77,7 +76,7 @@ async function main() {
       );
     }
 
-    console.log('Données de démonstration insérées.');
+    console.log('Données de démonstration (Pharmacie) insérées.');
     console.log('');
     console.log('Comptes de démo (mot de passe : password123) :');
     console.log('  admin@stockshop.com    -> admin');
