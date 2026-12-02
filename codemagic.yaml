@@ -8,21 +8,36 @@ workflows:
       xcode: latest
       cocoapods: default
     scripts:
-      - name: Installer les dépendances
+      - name: Compiler et créer l'IPA
         script: |
-          flutter pub get
+          set -e
+          cd "$CM_BUILD_DIR"
 
-      - name: Compiler en release
-        script: |
+          PUBSPEC=""
+          for f in $(find . -name pubspec.yaml -not -path "*/.*" | tr ' ' '?'); do
+            d=$(dirname $f)
+            if [ -d "$d/ios" ] && [ -f "$d/lib/main.dart" ]; then
+              PUBSPEC="$d"
+              break
+            fi
+          done
+
+          if [ -z "$PUBSPEC" ]; then
+            echo "Aucun projet Flutter avec dossier ios trouvé. Fichiers :"
+            find . -maxdepth 3 -not -path "./.git*"
+            exit 1
+          fi
+
+          echo "Projet trouvé : $PUBSPEC"
+          cd $PUBSPEC
+          flutter pub get
           flutter build ios --release --no-codesign
 
-      - name: Créer le fichier IPA
-        script: |
           cd build/ios/iphoneos
-          rm -rf Payload StockShop.ipa
+          rm -rf Payload
           mkdir Payload
           cp -R Runner.app Payload/
-          zip -qry StockShop.ipa Payload
+          zip -qry "$CM_BUILD_DIR/StockShop.ipa" Payload
 
     artifacts:
-      - build/ios/iphoneos/StockShop.ipa
+      - StockShop.ipa
